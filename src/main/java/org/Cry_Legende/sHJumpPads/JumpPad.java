@@ -9,8 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Une plaque de saut. La clé "monde, x, y, z" et les champs reprennent le format de jumppads.yml
- * de l'ancien plugin JumpPads, ce qui permet de garder le fichier tel quel.
+ * Une plaque de saut, telle qu'elle est écrite dans jumppads.yml : la clé "monde, x, y, z" et ses champs.
  */
 public class JumpPad {
 

@@ -1,7 +1,6 @@
 # SHJumpPads - plaques de saut
 #
-# Les plaques sont stockées dans jumppads.yml (même format que l'ancien plugin JumpPads, qui est importé
-# automatiquement au premier démarrage s'il est présent). Les textes sont dans messages.yml.
+# Les plaques sont stockées dans jumppads.yml. Les textes sont dans messages.yml.
 # Une plaque se pose sur une plaque de pression ou un bloc de slime ; le joueur qui marche dessus est lancé.
 # Chaque plaque peut exiger une permission (champ permission de jumppads.yml, réglé par /shjumppads set permission),
 # par exemple shjumppads.pad.vip : le nom est libre et la permission est vérifiée en plus de shjumppads.use.

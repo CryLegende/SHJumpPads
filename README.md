@@ -4,7 +4,7 @@
 
 # SHJumpPads
 
-*Plaques de saut (remplace JumpPads, reprend son fichier jumppads.yml).*
+*Plaques de saut qui lancent les joueurs, réglables en puissance, angle, direction et permission.*
 
 <img src="https://img.shields.io/badge/Paper-26.3-f2a900?style=for-the-badge" alt="Paper 26.3"> <img src="https://img.shields.io/badge/Java-25-e76f00?style=for-the-badge" alt="Java 25"> <img src="https://img.shields.io/badge/SkyHand-Opale-3aa655?style=for-the-badge" alt="SkyHand Opale">
 
@@ -14,22 +14,22 @@
 
 ## Présentation
 
-Plaques de saut (remplace JumpPads, reprend son fichier jumppads.yml).
+Plaques de saut qui lancent les joueurs, réglables en puissance, angle, direction et permission.
 
 Utilisé sur : **Opale**.
 
 ## Commandes
 
-Commande `/shjumppads` (alias `/shjp`). Chaque sous-commande a sa permission, `shjumppads.admin` les donne toutes.
+Chaque sous-commande de `/shjumppads` a sa permission, `shjumppads.admin` les donne toutes.
 
-| Commande | Description | Permission |
-|---|---|---|
-| `/shjumppads create [puissance] [angle] [direction\|auto\|here]` | Crée une plaque sur le bloc visé ou sous vos pieds. | `shjumppads.admin.create` |
-| `/shjumppads delete` | Supprime la plaque visée. | `shjumppads.admin.delete` |
-| `/shjumppads set <power\|angle\|direction\|particle\|permission> <valeur\|none>` | Modifie la plaque visée. | `shjumppads.admin.set` |
-| `/shjumppads info` | Affiche les réglages de la plaque visée. | `shjumppads.admin.info` |
-| `/shjumppads list` | Liste les plaques (50 au maximum). | `shjumppads.admin.list` |
-| `/shjumppads reload` | Recharge `config.yml` et `messages.yml`. | `shjumppads.admin.reload` |
+| Commande | Alias | Description | Permission |
+|---|---|---|---|
+| `/shjumppads create [puissance] [angle] [direction\|auto\|here]` | `/shjp` | Crée une plaque sur le bloc visé ou sous vos pieds. | `shjumppads.admin.create` |
+| `/shjumppads delete` | `/shjp` | Supprime la plaque visée. | `shjumppads.admin.delete` |
+| `/shjumppads set <power\|angle\|direction\|particle\|permission> <valeur\|none>` | `/shjp` | Modifie la plaque visée. | `shjumppads.admin.set` |
+| `/shjumppads info` | `/shjp` | Affiche les réglages de la plaque visée. | `shjumppads.admin.info` |
+| `/shjumppads list` | `/shjp` | Liste les plaques (50 au maximum). | `shjumppads.admin.list` |
+| `/shjumppads reload` | `/shjp` | Recharge `config.yml` et `messages.yml`. | `shjumppads.admin.reload` |
 
 `list` et `reload` marchent aussi depuis la console. `reload` ne relit pas `jumppads.yml` (les plaques en mémoire font foi), sauf s'il était illisible au démarrage. Une erreur de syntaxe annule le rechargement.
 

@@ -37,8 +37,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -52,8 +50,8 @@ import java.util.UUID;
 
 public class SHJumpPads extends JavaPlugin implements Listener, CommandExecutor, TabCompleter {
 
-    // Physique reprise de l'ancien JumpPads : il lançait une FallingBlock (gravité 0.04, frottement 0.98)
-    // et recopiait sa vitesse sur le joueur à chaque tick. On simule la même trajectoire sans entité.
+    // Physique du lancer : trajectoire d'un bloc qui tombe (gravité 0.04, frottement 0.98), simulée à chaque tick
+    // sur le joueur, sans entité.
     private static final double GRAVITY = 0.04;
     private static final double DRAG = 0.98;
     private static final double POWER_DIVISOR = 15.0;
@@ -105,7 +103,6 @@ public class SHJumpPads extends JavaPlugin implements Listener, CommandExecutor,
         }
         loadConfiguration();
         padsFile = new File(getDataFolder(), "jumppads.yml");
-        importLegacyPads();
         loadPads();
 
         getServer().getPluginManager().registerEvents(this, this);
@@ -240,23 +237,6 @@ public class SHJumpPads extends JavaPlugin implements Listener, CommandExecutor,
             }
         }
         cleanUp = c.getBoolean("clean-up", true);
-    }
-
-    /**
-     * Premier démarrage : reprend tel quel le fichier de l'ancien plugin JumpPads.
-     */
-    private void importLegacyPads() {
-        File legacy = new File(getDataFolder().getParentFile(), "JumpPads/jumppads.yml");
-        if (padsFile.exists() || !legacy.exists()) {
-            return;
-        }
-        try {
-            getDataFolder().mkdirs();
-            Files.copy(legacy.toPath(), padsFile.toPath(), StandardCopyOption.COPY_ATTRIBUTES);
-            getLogger().info("jumppads.yml de l'ancien plugin JumpPads importé.");
-        } catch (IOException e) {
-            getLogger().warning("Import de JumpPads/jumppads.yml impossible : " + e.getMessage());
-        }
     }
 
     private void loadPads() {
@@ -748,7 +728,7 @@ public class SHJumpPads extends JavaPlugin implements Listener, CommandExecutor,
     }
 
     /**
-     * Accepte les noms de l'ancien plugin (REDSTONE, SLIME) et les noms actuels.
+     * Accepte les anciens noms de particules (REDSTONE, SLIME) et les noms actuels.
      */
     private Particle parseParticle(String name, Particle fallback) {
         if (name == null) {
