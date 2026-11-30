@@ -6,7 +6,7 @@
 
 *Plaques de saut qui lancent les joueurs, réglables en puissance, angle, direction et permission.*
 
-<img src="https://img.shields.io/badge/Paper-26.3-f2a900?style=for-the-badge" alt="Paper 26.3"> <img src="https://img.shields.io/badge/Java-25-e76f00?style=for-the-badge" alt="Java 25"> <img src="https://img.shields.io/badge/SkyHand-Opale-3aa655?style=for-the-badge" alt="SkyHand Opale">
+<img src="https://img.shields.io/badge/Paper-26.3-f2a900?style=for-the-badge" alt="Paper 26.3"> <img src="https://img.shields.io/badge/Java-25-e76f00?style=for-the-badge" alt="Java 25"> <img src="https://img.shields.io/badge/SkyHand-Opale%20%C2%B7%20Lobby-3aa655?style=for-the-badge" alt="SkyHand Opale · Lobby">
 
 </div>
 
@@ -16,7 +16,7 @@
 
 Plaques de saut qui lancent les joueurs, réglables en puissance, angle, direction et permission.
 
-Utilisé sur : **Opale**.
+Utilisé sur : **Opale · Lobby**.
 
 ## Commandes
 
