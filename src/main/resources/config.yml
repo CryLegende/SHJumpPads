@@ -57,6 +57,8 @@ visualizer:
   color: 'red'
   radius: 0.5
   rotation-speed: 2
+  # Distance en blocs sous laquelle un joueur doit se trouver pour que le cercle d'une plaque soit dessiné
+  view-distance: 32
 
 launch-effect:
   enabled: true

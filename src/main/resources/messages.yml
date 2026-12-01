@@ -4,8 +4,9 @@
 
 no-permission: '&7&l« &c&lSH &8&l» &7Vous n''avez pas la &cpermission &7de faire ça.'
 player-only: '&7&l« &c&lSH &8&l» &7Commande réservée aux &cjoueurs&7.'
-# {subs} : les sous-commandes que l'expéditeur peut utiliser
+# {subs} : les sous-commandes que l'expéditeur peut utiliser, séparées par usage-separator
 usage: '&7&l« &e&lSH &8&l» &7Utilisation : &e/shjumppads &7<&e{subs}&7>.'
+usage-separator: '&7|&e'
 not-a-pad: '&7&l« &c&lSH &8&l» &7Le bloc visé n''est &cpas une plaque de saut&7.'
 invalid-target: '&7&l« &c&lSH &8&l» &7Une plaque de saut se pose sur une &cplaque de pression &7ou un &cbloc de slime&7.'
 already-exists: '&7&l« &c&lSH &8&l» &7Il y a déjà une plaque de saut &cici&7.'
@@ -23,3 +24,6 @@ reload-failed: '&7&l« &c&lSH &8&l» &7Rechargement annulé, erreur dans &c{file
 list-header: '&7&l« &e&lSH &8&l» &7Plaques de saut (&e{count}&7) :'
 list-line: '&8• &7{world} &e{x} {y} {z} &8(&7puissance {power}, angle {angle}°&8)'
 info: '&7&l« &e&lSH &8&l» &7Plaque &e{world} {x} {y} {z}&7 : bloc &e{plate}&7, puissance &e{power}&7, angle &e{angle}°&7, direction &e{direction}&7, particule &e{particle}&7.'
+# {direction} de info quand la plaque suit la marche du joueur, {particle} quand elle garde la traînée de config.yml
+info-direction-auto: 'auto'
+info-particle-default: 'défaut'

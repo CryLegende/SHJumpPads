@@ -16,7 +16,6 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.InvalidConfigurationException;
-import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -86,6 +85,7 @@ public class SHJumpPads extends JavaPlugin implements Listener, CommandExecutor,
     private Particle visualizerParticle;
     private Particle.DustOptions visualizerDust;
     private double visualizerRadius;
+    private double visualizerViewDistanceSquared;
     private double visualizerSpeed;
     private double visualizerAngle;
     private Effect launchEffect;
@@ -93,15 +93,22 @@ public class SHJumpPads extends JavaPlugin implements Listener, CommandExecutor,
 
     @Override
     public void onEnable() {
-        saveDefaultConfig();
-        migrateMessages();
+        YamlConfiguration config;
+        try {
+            config = FichierConfig.charger(this, "config.yml");
+        } catch (IOException | InvalidConfigurationException e) {
+            getLogger().severe("config.yml illisible, valeurs par défaut utilisées : " + firstLine(e));
+            config = new YamlConfiguration();
+            config.setDefaults(defaultFile("config.yml"));
+        }
+        migrateMessages(config);
         try {
             messages = readMessages();
         } catch (IOException | InvalidConfigurationException e) {
             getLogger().warning("messages.yml illisible, textes par défaut utilisés : " + firstLine(e));
-            messages = defaultMessages();
+            messages = defaultFile("messages.yml");
         }
-        loadConfiguration();
+        loadConfiguration(config);
         padsFile = new File(getDataFolder(), "jumppads.yml");
         loadPads();
 
@@ -135,15 +142,15 @@ public class SHJumpPads extends JavaPlugin implements Listener, CommandExecutor,
      * les valeurs du jar. config.yml n'est plus lu pour les textes ensuite. usage et set-usage citent la commande : ils
      * viennent toujours du jar.
      */
-    private void migrateMessages() {
+    private void migrateMessages(YamlConfiguration config) {
         File file = new File(getDataFolder(), "messages.yml");
         if (file.exists()) {
             return;
         }
-        YamlConfiguration created = defaultMessages();
-        ConfigurationSection old = getConfig().getConfigurationSection("messages");
+        YamlConfiguration created = defaultFile("messages.yml");
+        ConfigurationSection old = config.getConfigurationSection("messages");
         if (old != null) {
-            String oldPrefix = getConfig().getString("prefix", "");
+            String oldPrefix = config.getString("prefix", "");
             for (String key : old.getKeys(false)) {
                 if (!key.equals("usage") && !key.equals("set-usage") && old.isString(key)) {
                     created.set(key, oldPrefix + old.getString(key));
@@ -158,27 +165,26 @@ public class SHJumpPads extends JavaPlugin implements Listener, CommandExecutor,
         }
     }
 
-    private YamlConfiguration defaultMessages() {
-        try (InputStream in = getResource("messages.yml")) {
+    private YamlConfiguration defaultFile(String name) {
+        try (InputStream in = getResource(name)) {
             if (in != null) {
                 return YamlConfiguration.loadConfiguration(new InputStreamReader(in, StandardCharsets.UTF_8));
             }
         } catch (IOException e) {
-            getLogger().warning("messages.yml du jar illisible : " + e.getMessage());
+            getLogger().warning(name + " du jar illisible : " + e.getMessage());
         }
         return new YamlConfiguration();
     }
 
-    /** messages.yml du serveur ; les clés absentes retombent sur le texte du jar. */
+    /** messages.yml du serveur, complété par les textes nouveaux du jar ; les clés absentes retombent sur le jar. */
     private YamlConfiguration readMessages() throws IOException, InvalidConfigurationException {
-        YamlConfiguration yaml = new YamlConfiguration();
-        yaml.load(new File(getDataFolder(), "messages.yml"));
-        yaml.setDefaults(defaultMessages());
-        return yaml;
+        return FichierConfig.charger(this, "messages.yml");
     }
 
+    // FichierConfig nomme déjà le fichier dans son message : on garde la cause, le fichier est donné à part
     private static String firstLine(Exception e) {
-        String text = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
+        Throwable source = e instanceof InvalidConfigurationException && e.getCause() != null ? e.getCause() : e;
+        String text = source.getMessage() == null ? source.getClass().getSimpleName() : source.getMessage();
         int end = text.indexOf('\n');
         return (end < 0 ? text : text.substring(0, end)).trim();
     }
@@ -189,11 +195,11 @@ public class SHJumpPads extends JavaPlugin implements Listener, CommandExecutor,
      * en mémoire font foi, chaque commande les sauvegarde), sauf s'il était illisible au démarrage : on retente alors.
      */
     private String[] reload() {
-        File configFile = new File(getDataFolder(), "config.yml");
+        YamlConfiguration newConfig;
         try {
-            new YamlConfiguration().load(configFile);
+            newConfig = FichierConfig.charger(this, "config.yml");
         } catch (IOException | InvalidConfigurationException e) {
-            return new String[]{configFile.getName(), firstLine(e)};
+            return new String[]{"config.yml", firstLine(e)};
         }
         YamlConfiguration newMessages;
         try {
@@ -202,16 +208,14 @@ public class SHJumpPads extends JavaPlugin implements Listener, CommandExecutor,
             return new String[]{"messages.yml", firstLine(e)};
         }
         messages = newMessages;
-        loadConfiguration();
+        loadConfiguration(newConfig);
         if (!padsReadable) {
             loadPads();
         }
         return null;
     }
 
-    private void loadConfiguration() {
-        reloadConfig();
-        FileConfiguration c = getConfig();
+    private void loadConfiguration(YamlConfiguration c) {
         maxPower = c.getDouble("max-power", 50);
         launchWalking = c.getBoolean("launch-in-walking-direction", true);
         blockTeleporting = c.getBoolean("block-teleporting", true);
@@ -227,6 +231,8 @@ public class SHJumpPads extends JavaPlugin implements Listener, CommandExecutor,
         visualizerParticle = parseParticle(c.getString("visualizer.particle", "DUST"), Particle.DUST);
         visualizerDust = new Particle.DustOptions(parseColor(c.getString("visualizer.color", "red")), 1.0f);
         visualizerRadius = c.getDouble("visualizer.radius", 0.5);
+        double viewDistance = c.getDouble("visualizer.view-distance", 32);
+        visualizerViewDistanceSquared = viewDistance * viewDistance;
         visualizerSpeed = c.getDouble("visualizer.rotation-speed", 2);
         launchEffect = null;
         if (c.getBoolean("launch-effect.enabled", true)) {
@@ -495,7 +501,7 @@ public class SHJumpPads extends JavaPlugin implements Listener, CommandExecutor,
                 continue;
             }
             Location center = pad.center(world);
-            boolean watched = world.getPlayers().stream().anyMatch(p -> p.getLocation().distanceSquared(center) < 32 * 32);
+            boolean watched = world.getPlayers().stream().anyMatch(p -> p.getLocation().distanceSquared(center) < visualizerViewDistanceSquared);
             if (watched) {
                 spawnVisualizer(world, center.clone().add(dx, 0, dz));
                 spawnVisualizer(world, center.clone().add(-dx, 0, -dz));
@@ -536,7 +542,7 @@ public class SHJumpPads extends JavaPlugin implements Listener, CommandExecutor,
         }
         String sub = args.length == 0 ? "" : args[0].toLowerCase(Locale.ROOT);
         if (!allowed.contains(sub)) {
-            send(sender, "usage", "{subs}", String.join("&7|&e", allowed));
+            send(sender, "usage", "{subs}", String.join(text("usage-separator"), allowed));
             return true;
         }
         switch (sub) {
@@ -594,8 +600,8 @@ public class SHJumpPads extends JavaPlugin implements Listener, CommandExecutor,
             case "info" -> send(player, "info", "{world}", pad.world, "{x}", String.valueOf(pad.x),
                 "{y}", String.valueOf(pad.y), "{z}", String.valueOf(pad.z), "{plate}", pad.plate.name(),
                 "{power}", fmt(pad.power), "{angle}", fmt(pad.angle),
-                "{direction}", pad.direction == null ? "auto" : fmt(pad.direction),
-                "{particle}", pad.particle == null ? "défaut" : pad.particle);
+                "{direction}", pad.direction == null ? text("info-direction-auto") : fmt(pad.direction),
+                "{particle}", pad.particle == null ? text("info-particle-default") : pad.particle);
             default -> setField(player, pad, args);
         }
     }
@@ -715,6 +721,12 @@ public class SHJumpPads extends JavaPlugin implements Listener, CommandExecutor,
         return value == Math.rint(value) ? String.valueOf((long) value) : String.format(Locale.ROOT, "%.1f", value);
     }
 
+    /** Mot inséré dans un message (sans couleurs appliquées) : texte du serveur, sinon celui du jar. */
+    private String text(String key) {
+        String value = messages.getString(key);
+        return value == null ? "" : value;
+    }
+
     private void send(CommandSender sender, String key, String... replacements) {
         // La forme à un argument lit aussi les valeurs par défaut du jar
         String message = messages.getString(key);
@@ -728,7 +740,7 @@ public class SHJumpPads extends JavaPlugin implements Listener, CommandExecutor,
     }
 
     /**
-     * Accepte les anciens noms de particules (REDSTONE, SLIME) et les noms actuels.
+     * Accepte les anciens noms de particules (REDSTONE, SLIME), les noms en capitales et les identifiants du jeu.
      */
     private Particle parseParticle(String name, Particle fallback) {
         if (name == null) {
@@ -741,12 +753,8 @@ public class SHJumpPads extends JavaPlugin implements Listener, CommandExecutor,
         if (upper.equals("SLIME")) {
             return Particle.ITEM_SLIME;
         }
-        try {
-            return Particle.valueOf(upper);
-        } catch (IllegalArgumentException e) {
-            getLogger().warning("Particule inconnue : " + name);
-            return fallback;
-        }
+        Particle particle = NomsJeu.particule(name, getLogger(), "particule de plaque de saut");
+        return particle == null ? fallback : particle;
     }
 
     private static Color parseColor(String raw) {
